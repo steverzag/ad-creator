@@ -1,0 +1,7 @@
+{
+  "type": "video",
+  "formats": ["9x16"],
+  "duration": 15,
+  "fps": 30,
+  "audio": null
+}

@@ -1,0 +1,32 @@
+{
+  "$comment": "A worked example so the pipeline runs end to end with no assets. Uses system fonts only. Copy brands/_template.json for a real brand.",
+
+  "name": "Northwind Coffee",
+  "url": "northwind.coffee",
+
+  "colors": {
+    "bg": "#14100d",
+    "fg": "#fdf6ee",
+    "muted": "rgb(253 246 238 / 0.68)",
+    "accent": "#e0653a",
+    "onAccent": "#14100d",
+    "surface": "rgb(253 246 238 / 0.1)"
+  },
+
+  "fonts": {
+    "display": null,
+    "body": null,
+    "faces": []
+  },
+
+  "radius": {
+    "pill": "999px",
+    "card": "calc(var(--u) * 3)"
+  },
+
+  "voice": {
+    "tone": "Plain-spoken and unhurried. Talks about coffee like a person, not a brand.",
+    "avoid": ["artisanal", "curated", "elevate", "journey"],
+    "claims": "Only what the brief supports."
+  }
+}

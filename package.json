@@ -1,0 +1,23 @@
+{
+  "name": "ad-creator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prompt-driven ad generator. Ads are authored as HTML and exported to PNG / MP4.",
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "bootstrap": "pnpm install && pnpm exec playwright install chromium && pnpm run sync-vendor",
+    "sync-vendor": "node scripts/sync-vendor.mjs",
+    "dev": "node scripts/serve.mjs",
+    "new": "node scripts/new.mjs",
+    "brand": "node scripts/apply-brand.mjs",
+    "render": "node scripts/render.mjs",
+    "clear": "node scripts/clear.mjs",
+    "report": "node scripts/report.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "gsap": "^3.12.5",
+    "playwright": "^1.47.0"
+  }
+}

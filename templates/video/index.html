@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Video ad</title>
+    <link rel="stylesheet" href="../../runtime/ad.css" />
+    <link rel="stylesheet" href="brand.css" />
+    <link rel="stylesheet" href="ad.css" />
+  </head>
+  <body>
+    <div class="ad-stage" data-ratio="9x16" style="--ad-w: 1080px; --ad-h: 1920px">
+      <div class="ad-media placeholder"></div>
+      <div class="ad-scrim" data-scrim="full"></div>
+
+      <!-- Scenes stack; the timeline decides which is visible when. -->
+      <section class="scene scene-1">
+        <div class="ad-safe center">
+          <span class="ad-eyebrow">Eyebrow</span>
+          <h1 class="ad-headline" data-size="xl">Hook in the first second</h1>
+        </div>
+      </section>
+
+      <section class="scene scene-2">
+        <div class="ad-safe center">
+          <h2 class="ad-headline">The one benefit</h2>
+          <p class="ad-subhead">Said plainly, in a single line.</p>
+        </div>
+      </section>
+
+      <section class="scene scene-3">
+        <div class="ad-safe center">
+          <h2 class="ad-headline">The ask</h2>
+          <span class="ad-cta">Shop now</span>
+          <span class="url">yourbrand.com</span>
+        </div>
+      </section>
+    </div>
+
+    <script src="../../runtime/vendor/gsap.min.js"></script>
+    <script src="../../runtime/ad.js"></script>
+    <script src="ad.js"></script>
+  </body>
+</html>

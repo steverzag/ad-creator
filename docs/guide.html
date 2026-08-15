@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ad Creator — Guide</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --ink: #16181d;
+        --body: #33373f;
+        --soft: #6b7280;
+        --line: #e2e5ea;
+        --accent: #c2542f;
+        --accent-soft: #fdf2ec;
+        --code-bg: #f4f5f7;
+      }
+
+      body {
+        font: 9.6pt/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--body);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      h1, h2, h3 { color: var(--ink); font-weight: 700; line-height: 1.2; }
+      h1 { font-size: 24pt; letter-spacing: -0.02em; }
+      h2 {
+        font-size: 12.5pt;
+        margin: 16pt 0 6pt;
+        padding-bottom: 3pt;
+        border-bottom: 1.5px solid var(--accent);
+        letter-spacing: -0.01em;
+      }
+      h3 { font-size: 10pt; margin: 10pt 0 3pt; }
+      p { margin-bottom: 5pt; }
+      strong { color: var(--ink); font-weight: 650; }
+
+      code {
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        font-size: 8.6pt;
+        background: var(--code-bg);
+        padding: 0.5pt 3pt;
+        border-radius: 2pt;
+        color: var(--ink);
+      }
+
+      pre {
+        background: var(--code-bg);
+        border-left: 2.5px solid var(--accent);
+        padding: 7pt 9pt;
+        margin: 6pt 0;
+        border-radius: 0 3pt 3pt 0;
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        font-size: 8.4pt;
+        line-height: 1.55;
+        color: var(--ink);
+        white-space: pre-wrap;
+      }
+      pre .c { color: var(--soft); }
+
+      table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 9pt; }
+      th {
+        text-align: left;
+        font-size: 7.6pt;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--soft);
+        border-bottom: 1px solid var(--line);
+        padding: 0 6pt 3pt 0;
+        font-weight: 650;
+      }
+      td { padding: 4pt 6pt 4pt 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+      td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+      td code { background: none; padding: 0; }
+
+      ul { margin: 4pt 0 6pt 13pt; }
+      li { margin-bottom: 2.5pt; }
+
+      /* --- cover --- */
+      .cover { border-bottom: 2.5px solid var(--ink); padding-bottom: 10pt; margin-bottom: 4pt; }
+      .kicker {
+        font-size: 7.6pt; text-transform: uppercase; letter-spacing: 0.16em;
+        color: var(--accent); font-weight: 700; margin-bottom: 5pt;
+      }
+      .lede { font-size: 11pt; color: var(--body); margin-top: 6pt; line-height: 1.45; }
+      .meta { font-size: 8pt; color: var(--soft); margin-top: 7pt; }
+
+      .callout {
+        background: var(--accent-soft);
+        border-left: 2.5px solid var(--accent);
+        padding: 7pt 9pt;
+        margin: 7pt 0;
+        border-radius: 0 3pt 3pt 0;
+        font-size: 9pt;
+      }
+      .callout strong { color: var(--accent); }
+
+      .note { font-size: 8.6pt; color: var(--soft); font-style: italic; margin-top: 3pt; }
+
+      .cols { display: flex; gap: 16pt; }
+      .cols > * { flex: 1; }
+
+      /* Only atomic blocks resist splitting. Protecting whole <section>s
+         instead pushes large ones to a fresh page and leaves half-empty
+         pages behind — costly in a document meant to be condensed. */
+      table, pre, .callout, figure { break-inside: avoid; }
+      tr { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+
+      figure { margin: 8pt 0; }
+      figcaption { font-size: 8pt; color: var(--soft); margin-top: 3pt; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <!-- ============================ PAGE 1 ============================ -->
+    <div class="cover">
+      <div class="kicker">Project Guide</div>
+      <h1>Ad Creator</h1>
+      <p class="lede">
+        A prompt-driven ad generator. Ads are authored as HTML, previewed in a browser, and
+        exported to the PNG and MP4 files ad platforms actually accept.
+      </p>
+      <p class="meta">Condensed reference · August 2026</p>
+    </div>
+
+    <section>
+      <h2>What it is</h2>
+      <p>
+        There is <strong>no app UI</strong>. You describe an ad, Claude writes it into
+        <code>ads/&lt;slug&gt;/</code> as a self-contained web page, and a headless renderer turns
+        that page into deliverable files. The stack is deliberately small: vanilla HTML, CSS and
+        JavaScript with no build step, GSAP for animation, Playwright for capture, ffmpeg for
+        encoding. Nothing loads from a CDN, so renders are reproducible and work offline.
+      </p>
+      <p>
+        Four ad types are supported — <strong>image</strong>, <strong>carousel</strong>,
+        <strong>video</strong> and <strong>UGC</strong> — and one ad can render to several aspect
+        ratios from the same source.
+      </p>
+    </section>
+
+    <section>
+      <h2>Quick start</h2>
+      <pre><span class="c"># once — installs deps, Chromium and GSAP</span>
+pnpm bootstrap
+
+<span class="c"># preview every ad; space plays, S shows safe zones, arrows step a frame</span>
+pnpm dev
+
+<span class="c"># scaffold, then export</span>
+pnpm new ugc my-first-ad --brand demo
+pnpm render ads/my-first-ad</pre>
+      <div class="callout">
+        <strong>It's <code>bootstrap</code>, not <code>setup</code>.</strong> <code>pnpm setup</code>
+        is a built-in pnpm command that configures pnpm's own global bin directory, and would
+        shadow a script of that name.
+      </div>
+    </section>
+
+    <section>
+      <h2>The two ways to make an ad</h2>
+      <table>
+        <tr>
+          <td style="width: 26%">Written brief</td>
+          <td>
+            Fill in the <code># Brief</code> section of <code>ADD_CONTENT.md</code>, then run
+            <code>/create-add</code>. Best when you know what you want, and for repeatable
+            variations.
+          </td>
+        </tr>
+        <tr>
+          <td>Conversation</td>
+          <td>
+            Just ask — <em>"make a 9:16 UGC ad for the cold brew subscription"</em>. The
+            <code>create-ad</code> skill gathers the brief, fills gaps with sensible defaults, and
+            tells you what it assumed.
+          </td>
+        </tr>
+      </table>
+      <p class="note">
+        Both paths converge on the same generator. The command owns brief parsing and validation;
+        the skill owns the craft.
+      </p>
+    </section>
+
+    <section>
+      <h2>The four types</h2>
+      <table>
+        <tr>
+          <th style="width: 15%">Type</th>
+          <th style="width: 42%">Use when</th>
+          <th style="width: 20%">Default ratios</th>
+          <th>Exports</th>
+        </tr>
+        <tr>
+          <td>image</td>
+          <td>One idea, one frame. Cheapest to make and test.</td>
+          <td>1×1, 4×5</td>
+          <td>PNG per ratio</td>
+        </tr>
+        <tr>
+          <td>carousel</td>
+          <td>A sequence: steps, a range, before/after, objections.</td>
+          <td>1×1</td>
+          <td>Numbered PNGs</td>
+        </tr>
+        <tr>
+          <td>video</td>
+          <td>Motion or a designed reveal. Brand-led and polished.</td>
+          <td>9×16</td>
+          <td>MP4 + poster</td>
+        </tr>
+        <tr>
+          <td>ugc</td>
+          <td>Should look creator-shot, not brand-made.</td>
+          <td>9×16</td>
+          <td>MP4 + poster</td>
+        </tr>
+      </table>
+      <p>
+        Independently of type, every ad has an <strong>angle</strong> — the argument it makes:
+        problem-solution, testimonial, educational, comparison, social-proof, founder-story, demo,
+        offer, or myth-bust. The angle decides the ad's structure and matters more than the styling.
+        <code>problem-solution</code> is the safe default and works with every type.
+      </p>
+    </section>
+
+    <!-- ============================ PAGE 2 ============================ -->
+    <section>
+      <h2>Writing a brief</h2>
+      <p>
+        <code>ADD_CONTENT.md</code> holds one active brief. Only the <code># Brief</code> section is
+        read as content; everything under <code># Reference</code> is documentation.
+      </p>
+      <table>
+        <tr>
+          <th style="width: 30%">Field</th>
+          <th>Notes</th>
+        </tr>
+        <tr><td>Format</td><td><strong>Required.</strong> image · carousel · video · ugc</td></tr>
+        <tr><td>Angle</td><td><strong>Required.</strong> The argument the ad makes</td></tr>
+        <tr><td>Pain point</td><td><strong>Required.</strong> The specific frustration — specific beats broad</td></tr>
+        <tr><td>Hook</td><td><strong>Required.</strong> The first line; it is used as written</td></tr>
+        <tr><td>Script</td><td><strong>Required.</strong> Beats or full copy; bullets are fine</td></tr>
+        <tr><td>Name</td><td>Folder slug under <code>ads/</code></td></tr>
+        <tr><td>Placement / Ratios</td><td>Where it runs; decides safe zones and sizes</td></tr>
+        <tr><td>Duration</td><td>Seconds — video and UGC only</td></tr>
+        <tr><td>Brand</td><td>A filename in <code>brands/</code></td></tr>
+        <tr><td>Audience</td><td>Decides vocabulary and which objection to answer</td></tr>
+        <tr><td>Product &amp; offer</td><td>What is sold, and the offer attached</td></tr>
+        <tr><td>CTA</td><td>Verb plus object, 2–4 words</td></tr>
+        <tr><td>Proof / claims allowed</td><td>The <em>only</em> facts permitted on screen</td></tr>
+        <tr><td>Do not say</td><td>Banned words and claims</td></tr>
+        <tr><td>Assets</td><td>Files in the ad's <code>assets/</code>, or "none"</td></tr>
+        <tr><td>Variants</td><td>What to vary for testing — one thing per variant</td></tr>
+      </table>
+      <p>
+        Anything not marked required is inferred from the brand and the request, and you are told
+        what was assumed.
+      </p>
+      <div class="callout">
+        <strong>Claims are an allowlist, not a suggestion.</strong> Nothing appears on screen that
+        isn't in the brief, the brand file, or the product description. Prices, percentages,
+        ratings, delivery windows, awards and customer quotes are invented easily and are exactly
+        what causes real problems. Where a layout wants proof you haven't supplied, you get a
+        visible placeholder such as <code>[rating]</code> and a note — never a plausible number.
+      </div>
+    </section>
+
+    <section>
+      <h2>How an ad is built</h2>
+      <table>
+        <tr><td style="width: 8%">1</td><td>Settle the brief — from <code>ADD_CONTENT.md</code> or the conversation</td></tr>
+        <tr><td>2</td><td>Choose the angle, then the type</td></tr>
+        <tr><td>3</td><td>Scaffold: <code>pnpm new &lt;type&gt; &lt;slug&gt; --brand &lt;brand&gt;</code></td></tr>
+        <tr><td>4</td><td>Write the markup, styling and — for motion — the GSAP timeline</td></tr>
+        <tr><td>5</td><td>Preview at real speed with <code>pnpm dev</code></td></tr>
+        <tr><td>6</td><td>Export with <code>pnpm render</code>, then <em>look at the output</em></td></tr>
+      </table>
+      <p class="note">
+        Step 6 is not optional. There is no test suite here — correctness is visual, and an exit
+        code of 0 only means the encoder ran.
+      </p>
+
+      <h3>Anatomy of an ad folder</h3>
+      <pre>ads/&lt;slug&gt;/
+├── index.html      <span class="c">structure; loads runtime, brand.css, ad.css, ad.js</span>
+├── ad.css          <span class="c">this ad's styling and per-ratio adjustments</span>
+├── ad.js           <span class="c">AdRuntime.define({...}) — the timeline for motion</span>
+├── brand.css       <span class="c">generated from brands/*.json — do not hand-edit</span>
+├── ad.config.json  <span class="c">type, formats, duration, fps, audio</span>
+├── assets/         <span class="c">images, footage, audio for this ad</span>
+└── out/            <span class="c">render output (gitignored)</span></pre>
+    </section>
+
+    <!-- ============================ PAGE 3 ============================ -->
+    <section>
+      <h2>Architecture</h2>
+      <p>
+        Every ad is a static page that calls <code>AdRuntime.define()</code> once. The runtime then
+        serves two modes, selected by a <code>?mode=render</code> URL parameter.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 700 168" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, Segoe UI, sans-serif">
+          <defs>
+            <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 z" fill="#6b7280" />
+            </marker>
+          </defs>
+          <rect x="1" y="56" width="118" height="52" rx="5" fill="#f4f5f7" stroke="#c9ced6" />
+          <text x="60" y="78" font-size="11" font-weight="650" text-anchor="middle" fill="#16181d">index.html</text>
+          <text x="60" y="93" font-size="9" text-anchor="middle" fill="#6b7280">+ GSAP timeline</text>
+
+          <line x1="121" y1="82" x2="176" y2="82" stroke="#6b7280" stroke-width="1.4" marker-end="url(#a)" />
+
+          <rect x="178" y="46" width="132" height="72" rx="5" fill="#fdf2ec" stroke="#c2542f" />
+          <text x="244" y="70" font-size="11" font-weight="650" text-anchor="middle" fill="#16181d">AdRuntime</text>
+          <text x="244" y="86" font-size="9" text-anchor="middle" fill="#6b7280">window.__AD__</text>
+          <text x="244" y="100" font-size="9" text-anchor="middle" fill="#6b7280">.seek(t)</text>
+
+          <line x1="312" y1="66" x2="368" y2="34" stroke="#6b7280" stroke-width="1.4" marker-end="url(#a)" />
+          <line x1="312" y1="98" x2="368" y2="130" stroke="#6b7280" stroke-width="1.4" marker-end="url(#a)" />
+
+          <rect x="370" y="8" width="140" height="46" rx="5" fill="#f4f5f7" stroke="#c9ced6" />
+          <text x="440" y="28" font-size="10.5" font-weight="650" text-anchor="middle" fill="#16181d">preview</text>
+          <text x="440" y="43" font-size="9" text-anchor="middle" fill="#6b7280">browser · loops · scrub</text>
+
+          <rect x="370" y="110" width="140" height="46" rx="5" fill="#f4f5f7" stroke="#c9ced6" />
+          <text x="440" y="130" font-size="10.5" font-weight="650" text-anchor="middle" fill="#16181d">render</text>
+          <text x="440" y="145" font-size="9" text-anchor="middle" fill="#6b7280">Playwright · frame by frame</text>
+
+          <line x1="512" y1="133" x2="566" y2="133" stroke="#6b7280" stroke-width="1.4" marker-end="url(#a)" />
+          <rect x="568" y="110" width="130" height="46" rx="5" fill="#fdf2ec" stroke="#c2542f" />
+          <text x="633" y="130" font-size="10.5" font-weight="650" text-anchor="middle" fill="#16181d">ffmpeg</text>
+          <text x="633" y="145" font-size="9" text-anchor="middle" fill="#6b7280">PNG · MP4</text>
+        </svg>
+        <figcaption>One source page, two consumers. The render path drives the timeline by hand.</figcaption>
+      </figure>
+
+      <h3>The contract</h3>
+      <table>
+        <tr><td style="width: 30%"><code>ready</code></td><td>Promise — fonts decoded, images loaded, timeline built</td></tr>
+        <tr><td><code>seek(t)</code></td><td>Puts the DOM at exactly <em>t</em> seconds; resolves once pixels settle</td></tr>
+        <tr><td><code>setSlide(i)</code></td><td>Isolates one carousel slide for capture</td></tr>
+        <tr><td><code>duration</code>, <code>fps</code></td><td>Read by the renderer to plan frames</td></tr>
+      </table>
+
+      <div class="callout">
+        <strong>This is why animation must be a paused GSAP timeline.</strong> The renderer captures
+        a video by stepping <code>seek(t)</code> one frame at a time and piping screenshots into
+        ffmpeg — so every frame is exact and reproducible, unlike screen recording. CSS transitions
+        and <code>@keyframes</code> cannot be scrubbed, so they would export as frozen frames.
+        <code>runtime/ad.css</code> disables them inside the stage to make that mistake fail loudly.
+      </div>
+
+      <h3>Rules that follow from it</h3>
+      <ul>
+        <li>Every animation goes on the timeline — a bare <code>gsap.to()</code> will not render.</li>
+        <li>Use <code>.set()</code>, not <code>.call()</code>; callbacks misfire when scrubbing backwards.</li>
+        <li>Nothing non-deterministic: no <code>Math.random()</code>, no <code>Date.now()</code>.</li>
+        <li><code>&lt;video&gt;</code> elements must be registered with <code>ctx.video(el)</code> or they freeze on frame one.</li>
+      </ul>
+      <p class="note">
+        Rendering motion costs roughly 4 frames per second — a 20-second ad at 30fps takes about
+        two and a half minutes. That is expected; a render that looks stalled usually isn't.
+      </p>
+    </section>
+
+    <!-- ============================ PAGE 4 ============================ -->
+    <section>
+      <h2>Layout &amp; sizing</h2>
+      <p>
+        One ad renders at several aspect ratios, so nothing is sized in pixels. The stage exposes
+        <code>--u</code>, equal to 1% of its shorter side; every dimension is a multiple of it. A
+        hardcoded <code>px</code> value is a bug at 9:16.
+      </p>
+      <p>
+        Platform UI covers the edges of the frame, so all content sits inside
+        <code>.ad-safe</code>. Vertical placements are the strictest: keep anything the ad fails
+        without inside the middle 60%. Press <strong>S</strong> in the preview to see the boundary.
+      </p>
+      <table>
+        <tr><th style="width: 18%">Ratio</th><th style="width: 22%">Pixels</th><th>Placement</th></tr>
+        <tr><td>1×1</td><td>1080 × 1080</td><td>Feed, carousel cards</td></tr>
+        <tr><td>4×5</td><td>1080 × 1350</td><td>Feed portrait — most screen allowed</td></tr>
+        <tr><td>9×16</td><td>1080 × 1920</td><td>Stories, Reels, TikTok, Shorts</td></tr>
+        <tr><td>16×9</td><td>1920 × 1080</td><td>YouTube, landscape display</td></tr>
+        <tr><td>1.91×1</td><td>1200 × 628</td><td>Link previews, display</td></tr>
+      </table>
+      <p class="note">
+        Platform specs drift. Verify against current platform documentation before a paid delivery,
+        and state which spec you built to.
+      </p>
+    </section>
+
+    <section>
+      <h2>Brands</h2>
+      <p>
+        A brand is one JSON file in <code>brands/</code> holding colours, fonts, logo and voice. It
+        compiles to a plain <code>brand.css</code> inside each ad folder, so an ad stays a static
+        page with no runtime lookup. <code>brand.css</code> is generated — edit the JSON and
+        recompile, or the next <code>pnpm brand</code> silently reverts your change.
+      </p>
+      <table>
+        <tr><td style="width: 22%"><code>bg</code> / <code>fg</code></td><td>Stage background and primary text</td></tr>
+        <tr><td><code>muted</code></td><td>Secondary text — use an alpha value, not a grey</td></tr>
+        <tr><td><code>accent</code></td><td>CTA fill and highlights. One accent only.</td></tr>
+        <tr><td><code>onAccent</code></td><td>Text on the accent — must clear 4.5:1 against it</td></tr>
+        <tr><td><code>voice</code></td><td>Tone, banned words, claim policy — read before writing copy</td></tr>
+      </table>
+      <p>
+        Fonts must be local <code>.woff2</code> files in <code>brands/assets/</code>. A CDN link
+        makes renders non-reproducible and breaks offline. With no font files, the system stack is
+        a perfectly good default.
+      </p>
+    </section>
+
+    <section>
+      <h2>Commands</h2>
+      <pre>pnpm bootstrap                        <span class="c"># install + Chromium + vendored GSAP</span>
+pnpm dev                              <span class="c"># preview server, index of every ad</span>
+pnpm new &lt;type&gt; &lt;slug&gt; [--brand x]    <span class="c"># scaffold an ad</span>
+pnpm render ads/&lt;slug&gt;                <span class="c"># export to out/</span>
+pnpm render ads/&lt;slug&gt; --format 9x16  <span class="c"># one ratio only</span>
+pnpm render --all                     <span class="c"># every ad</span>
+pnpm brand ads/&lt;slug&gt; &lt;brand&gt;         <span class="c"># (re)compile brand.css</span>
+pnpm clear [--dry-run|--yes]          <span class="c"># remove every generated ad</span>
+pnpm report                           <span class="c"># regenerate this PDF</span></pre>
+      <p class="note">
+        No <code>--</code> before arguments; pnpm forwards them, flags included.
+      </p>
+    </section>
+
+    <!-- ============================ PAGE 5 ============================ -->
+    <section>
+      <h2>Troubleshooting</h2>
+      <table>
+        <tr><th style="width: 38%">Symptom</th><th>Cause</th></tr>
+        <tr><td>MP4 is one frozen frame</td><td>An animation sits outside the timeline</td></tr>
+        <tr><td>Video layer frozen, graphics move</td><td><code>&lt;video&gt;</code> never registered with <code>ctx.video()</code></td></tr>
+        <tr><td>Text cut off at 9:16</td><td>Content outside <code>.ad-safe</code>, or a hardcoded <code>px</code></td></tr>
+        <tr><td>Blank or black PNG</td><td>An asset failed to load — check the page-errors line</td></tr>
+        <tr><td>Fonts look wrong</td><td>Font file missing; it fell back to the system stack</td></tr>
+        <tr><td><code>spawn ffmpeg.exe ENOENT</code></td><td>ffmpeg-static's postinstall was blocked — see below</td></tr>
+        <tr><td>Hangs at frame 0</td><td><code>AdRuntime.define()</code> never ran; check for a JS error</td></tr>
+      </table>
+
+      <div class="callout">
+        <strong>pnpm blocks dependency build scripts by default.</strong> <code>ffmpeg-static</code>
+        fetches its binary in a postinstall, so it is approved in
+        <code>pnpm-workspace.yaml</code> under <code>allowBuilds</code>. Without that, install
+        appears to succeed and every video render fails at the end. Note that in pnpm 11 this
+        setting lives in <code>pnpm-workspace.yaml</code> — a <code>pnpm</code> field in
+        <code>package.json</code> is silently ignored.
+      </div>
+
+      <p>
+        For anything visual, open the ad in <code>pnpm dev</code> and step frames with the arrow
+        keys. The renderer shows exactly what the browser shows. To inspect one moment of a long
+        timeline without a full encode, drive <code>__AD__.seek(t)</code> from a short Playwright
+        script and screenshot the stage.
+      </p>
+    </section>
+
+    <section>
+      <h2>Content rules</h2>
+      <p>
+        Never invent statistics, prices, ratings, guarantees, awards or testimonials. If it wasn't
+        supplied, it gets an obvious placeholder and a note.
+      </p>
+      <p>
+        UGC-style creative is a first-person device, not a real endorsement. A script written for a
+        brand is not a customer's testimonial and is never presented as one. A genuine endorsement
+        needs a real creator and the platform's paid-partnership disclosure.
+      </p>
+    </section>
+
+    <section>
+      <h2>Where things live</h2>
+      <table>
+        <tr><td style="width: 26%"><code>ADD_CONTENT.md</code></td><td>The active brief read by <code>/create-add</code></td></tr>
+        <tr><td><code>runtime/</code></td><td><code>ad.css</code> + <code>ad.js</code>, shared by every ad</td></tr>
+        <tr><td><code>templates/</code></td><td>Scaffolding copied by <code>pnpm new</code>, one per type</td></tr>
+        <tr><td><code>brands/</code></td><td>Brand profiles as JSON</td></tr>
+        <tr><td><code>ads/</code></td><td>Generated ads; <code>out/</code> holds exports</td></tr>
+        <tr><td><code>scripts/</code></td><td>The CLI</td></tr>
+        <tr><td><code>.claude/skills/</code></td><td>create-ad, render-ad, brand-setup — the domain knowledge</td></tr>
+        <tr><td><code>.claude/commands/</code></td><td><code>/create-add</code></td></tr>
+      </table>
+      <p class="note" style="margin-top: 10pt">
+        Generated by <code>pnpm report</code> from <code>docs/guide.html</code>.
+      </p>
+    </section>
+  </body>
+</html>

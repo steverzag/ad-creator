@@ -1,0 +1,105 @@
+/* UGC reads as phone-shot, not art-directed. Keep the brand quiet until
+   the endcard: system-ish type, high-contrast captions, no wide margins. */
+
+.handheld {
+  position: absolute;
+  inset: -3%; /* overscan, so the drift never exposes an edge */
+}
+
+.placeholder {
+  background:
+    radial-gradient(90% 60% at 50% 30%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
+    linear-gradient(200deg, #2a2622, #0d0b0a);
+}
+
+/* ---- hook sticker ---- */
+
+.sticker {
+  position: absolute;
+  top: calc(var(--vh) * 17);
+  left: 50%;
+  translate: -50% 0;
+  width: 84%;
+  z-index: 3;
+  text-align: center;
+}
+
+.sticker-text {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2);
+  background: #fff;
+  color: #111;
+  border-radius: calc(var(--u) * 1);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 5.2);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+/* ---- captions ---- */
+
+.captions {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--vh) * 24);
+  translate: -50% 0;
+  width: 86%;
+  z-index: 3;
+  text-align: center;
+  min-height: calc(var(--u) * 14);
+}
+
+.caption {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 6);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow:
+    0 calc(var(--u) * 0.3) calc(var(--u) * 0.8) rgb(0 0 0 / 0.55),
+    0 0 calc(var(--u) * 2) rgb(0 0 0 / 0.4);
+  -webkit-text-stroke: calc(var(--u) * 0.35) rgb(0 0 0 / 0.85);
+  paint-order: stroke fill;
+}
+
+/* The word being spoken, highlighted — the thing that makes captions
+   feel auto-generated rather than typeset. */
+.caption .hl {
+  color: var(--color-accent);
+}
+
+/* ---- endcard ---- */
+
+.endcard {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(calc(var(--u) * 1.5));
+}
+
+.ad-safe.center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: calc(var(--u) * 2.6);
+}
+
+.url {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}

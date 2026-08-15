@@ -1,0 +1,37 @@
+{
+  "$comment": "Copy this to brands/<your-brand>.json. Every field is optional; anything omitted falls back to a neutral default. Fonts listed under fonts.faces must exist in brands/assets/.",
+
+  "name": "Your Brand",
+  "url": "yourbrand.com",
+
+  "colors": {
+    "bg": "#0e0f12",
+    "fg": "#ffffff",
+    "muted": "rgb(255 255 255 / 0.7)",
+    "accent": "#4f46e5",
+    "onAccent": "#ffffff",
+    "surface": "rgb(255 255 255 / 0.08)"
+  },
+
+  "fonts": {
+    "display": "Your Display Font",
+    "body": "Your Body Font",
+    "faces": [
+      { "family": "Your Display Font", "src": "yourbrand/Display-Bold.woff2", "weight": 700 },
+      { "family": "Your Body Font", "src": "yourbrand/Body-Regular.woff2", "weight": 400 }
+    ]
+  },
+
+  "radius": {
+    "pill": "999px",
+    "card": "calc(var(--u) * 3)"
+  },
+
+  "logo": "yourbrand/logo.svg",
+
+  "voice": {
+    "tone": "Direct, warm, no jargon. Short sentences.",
+    "avoid": ["revolutionary", "game-changing", "unlock", "seamless"],
+    "claims": "Never state a metric or guarantee that isn't in the brief."
+  }
+}

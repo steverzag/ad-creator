@@ -1,0 +1,323 @@
+/* ============================================================
+   ad.css — shared primitives for every generated ad.
+   Loaded by every ad's index.html. Ad-specific styling goes in
+   the ad's own ad.css, brand tokens in its brand.css.
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  background: #16171a;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ------------------------------------------------------------
+   Stage
+   The renderer sets --ad-w / --ad-h from ad.config.json and sizes
+   the viewport to match, so the stage fills the captured frame
+   exactly. In the browser it is scaled down to fit the window.
+   ------------------------------------------------------------ */
+
+.ad-stage {
+  position: relative;
+  width: var(--ad-w);
+  height: var(--ad-h);
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  transform-origin: center center;
+  transform: scale(var(--ad-fit, 1));
+
+  /* Proportional units. Size everything in these, never in px, so a
+     layout survives being re-rendered at another aspect ratio. */
+  --vw: calc(var(--ad-w) / 100);
+  --vh: calc(var(--ad-h) / 100);
+  --u: min(var(--vw), var(--vh));
+}
+
+/* During capture the stage is never scaled — 1:1 with the viewport. */
+:root[data-mode='render'] .ad-stage {
+  transform: none;
+}
+
+/* ------------------------------------------------------------
+   Safe zones
+   Platform chrome (usernames, CTA bars, progress dots) overlaps the
+   creative. `.ad-safe` keeps content clear of it. Values come from
+   references/platform-specs.md and adapt per ratio.
+   ------------------------------------------------------------ */
+
+.ad-stage {
+  --safe-top: calc(var(--u) * 6);
+  --safe-bottom: calc(var(--u) * 6);
+  --safe-x: calc(var(--u) * 6);
+}
+
+.ad-stage[data-ratio='9x16'] {
+  /* Stories/Reels: heavy chrome top and bottom. */
+  --safe-top: calc(var(--vh) * 14);
+  --safe-bottom: calc(var(--vh) * 20);
+  --safe-x: calc(var(--vw) * 8);
+}
+
+.ad-stage[data-ratio='4x5'] {
+  --safe-bottom: calc(var(--vh) * 10);
+}
+
+.ad-safe {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-x) var(--safe-bottom);
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+
+/* Debug overlay — toggled with `S` in the browser, never rendered. */
+.ad-safe-guide {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-x) var(--safe-bottom);
+  border: 2px dashed rgba(255, 0, 90, 0.7);
+  pointer-events: none;
+  display: none;
+  z-index: 999;
+}
+
+:root[data-guides='on'] .ad-safe-guide {
+  display: block;
+}
+
+/* ------------------------------------------------------------
+   Layers
+   ------------------------------------------------------------ */
+
+.ad-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ad-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Scrims keep text legible over photography. Always put text on one. */
+.ad-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ad-scrim[data-scrim='bottom'] {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.75) 0%, rgb(0 0 0 / 0) 55%);
+}
+
+.ad-scrim[data-scrim='top'] {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.65) 0%, rgb(0 0 0 / 0) 45%);
+}
+
+.ad-scrim[data-scrim='full'] {
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* ------------------------------------------------------------
+   Type
+   Sizes are proportional; the scale is a major-third ramp.
+   ------------------------------------------------------------ */
+
+.ad-eyebrow {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3.2);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.ad-headline {
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 9);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ad-headline[data-size='xl'] {
+  font-size: calc(var(--u) * 12);
+}
+.ad-headline[data-size='sm'] {
+  font-size: calc(var(--u) * 6.5);
+}
+
+.ad-subhead {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 4.2);
+  font-weight: 400;
+  line-height: 1.3;
+  opacity: 0.9;
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------
+   CTA
+   ------------------------------------------------------------ */
+
+.ad-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.6);
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 5);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3.8);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+
+/* `align-self` on the CTA would otherwise defeat a centered safe area. */
+.ad-safe.center .ad-cta,
+.ad-safe[data-align='center'] .ad-cta {
+  align-self: center;
+}
+
+.ad-cta[data-variant='outline'] {
+  background: transparent;
+  color: var(--color-fg);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.4) currentColor;
+}
+
+/* ------------------------------------------------------------
+   Logo
+   ------------------------------------------------------------ */
+
+.ad-logo {
+  height: calc(var(--u) * 7);
+  width: auto;
+  object-fit: contain;
+}
+
+/* ------------------------------------------------------------
+   Carousel
+   All slides live in one document. The browser shows them side by
+   side; the renderer isolates one at a time via __AD__.setSlide().
+   ------------------------------------------------------------ */
+
+.ad-carousel {
+  display: flex;
+  gap: calc(var(--u) * 2);
+}
+
+:root[data-mode='render'] .ad-carousel {
+  gap: 0;
+}
+
+.ad-slide {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--ad-w);
+  height: var(--ad-h);
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+:root[data-mode='render'] .ad-slide[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Motion hygiene
+   Anything animated must start from its final layout position and be
+   offset by GSAP — never by a CSS transition, which cannot be scrubbed.
+   ------------------------------------------------------------ */
+
+.ad-stage * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.will-animate {
+  will-change: transform, opacity;
+}
+
+/* Word/char spans produced by AdRuntime.split() */
+.ad-line {
+  display: block;
+  overflow: hidden;
+}
+
+.ad-word,
+.ad-char {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* ------------------------------------------------------------
+   Preview chrome — browser only, never present during capture.
+   ------------------------------------------------------------ */
+
+.ad-scrubber {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(28 29 33 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(8px);
+  font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #e8e9ed;
+}
+
+.ad-scrubber button {
+  all: unset;
+  cursor: pointer;
+  width: 26px;
+  text-align: center;
+  color: inherit;
+}
+
+.ad-scrubber input[type='range'] {
+  width: 320px;
+  accent-color: #7c8cff;
+}
+
+.ad-scrubber span {
+  min-width: 52px;
+  text-align: right;
+  opacity: 0.7;
+}
+
+:root[data-mode='render'] .ad-scrubber {
+  display: none;
+}

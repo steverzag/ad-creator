@@ -1,0 +1,65 @@
+/* The stage must not clip the strip while browsing — the renderer sets
+   data-mode="render" and isolates one slide, so this only affects preview. */
+:root[data-mode='preview'] .ad-stage {
+  overflow: visible;
+  width: auto;
+}
+
+:root[data-mode='preview'] body {
+  place-items: center start;
+  overflow-x: auto;
+  padding: 0 48px;
+}
+
+.placeholder {
+  background:
+    radial-gradient(120% 90% at 25% 15%, color-mix(in srgb, var(--color-accent) 50%, transparent), transparent 62%),
+    linear-gradient(165deg, var(--color-bg), color-mix(in srgb, var(--color-bg) 55%, #000));
+}
+
+.placeholder.alt {
+  background:
+    radial-gradient(110% 80% at 75% 20%, color-mix(in srgb, var(--color-accent) 38%, transparent), transparent 60%),
+    linear-gradient(195deg, var(--color-bg), color-mix(in srgb, var(--color-bg) 60%, #000));
+}
+
+.placeholder.end {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 26%, var(--color-bg)), var(--color-bg));
+}
+
+.ad-safe {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: calc(var(--u) * 2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.ad-safe.center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.ad-safe.center .ad-cta {
+  margin-top: calc(var(--u) * 2);
+}
+
+.slide-num {
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 4);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+.swipe-hint {
+  margin-top: calc(var(--u) * 1.5);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3.4);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}

@@ -1,0 +1,7 @@
+# pnpm 11 reads settings from here, not from a "pnpm" field in package.json.
+#
+# ffmpeg-static downloads the ffmpeg binary in a postinstall script. pnpm blocks
+# build scripts by default, and without this approval the binary is never
+# fetched — `pnpm render` then fails on every video ad with a spawn error.
+allowBuilds:
+  ffmpeg-static: true

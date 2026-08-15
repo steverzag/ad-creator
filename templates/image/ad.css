@@ -1,0 +1,47 @@
+/* Ad-specific styling. Everything sizes in --u so the layout survives
+   being rendered at 1:1, 4:5 and 9:16 from the same markup. */
+
+.placeholder {
+  background:
+    radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--color-bg), color-mix(in srgb, var(--color-bg) 60%, #000));
+}
+
+.ad-safe {
+  justify-content: space-between;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 2.4);
+}
+
+.bottom .ad-subhead {
+  max-width: 80%;
+}
+
+.bottom .ad-cta {
+  margin-top: calc(var(--u) * 1.6);
+}
+
+/* Portrait and vertical placements get more room — push the type up a size. */
+.ad-stage[data-ratio='4x5'] .ad-headline,
+.ad-stage[data-ratio='9x16'] .ad-headline {
+  font-size: calc(var(--u) * 10);
+}
+
+/* Wide placements are short; tighten everything. */
+.ad-stage[data-ratio='16x9'] .ad-headline,
+.ad-stage[data-ratio='191x1'] .ad-headline {
+  font-size: calc(var(--u) * 11);
+}
+
+.ad-stage[data-ratio='191x1'] .ad-subhead {
+  display: none;
+}

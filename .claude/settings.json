@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm new:*)",
+      "Bash(pnpm render:*)",
+      "Bash(pnpm brand:*)",
+      "Bash(pnpm dev:*)",
+      "Bash(pnpm report:*)",
+      "Bash(pnpm sync-vendor:*)",
+      "Bash(node scripts/:*)"
+    ],
+    "$comment": "pnpm clear is deliberately absent — it deletes generated ads, so it should always prompt. Do not add a broad Bash(pnpm run:*) entry, which would cover it."
+  }
+}

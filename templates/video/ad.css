@@ -1,0 +1,42 @@
+.placeholder {
+  background:
+    radial-gradient(100% 70% at 50% 25%, color-mix(in srgb, var(--color-accent) 45%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--color-bg), #000);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0; /* the timeline owns visibility — never animate this in CSS */
+}
+
+.ad-safe.center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: calc(var(--u) * 3);
+}
+
+.ad-headline {
+  max-width: 90%;
+}
+
+.ad-subhead {
+  max-width: 78%;
+}
+
+.url {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3.2);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Square and landscape cuts have less vertical room. */
+.ad-stage[data-ratio='1x1'] .ad-headline,
+.ad-stage[data-ratio='16x9'] .ad-headline {
+  font-size: calc(var(--u) * 8);
+}

@@ -1,0 +1,10 @@
+node_modules/
+
+# Rendered exports are build output — regenerate with `pnpm render`.
+ads/**/out/
+
+# Vendored libs are copied from node_modules by `pnpm sync-vendor`.
+runtime/vendor/
+
+.DS_Store
+Thumbs.db
