@@ -16,7 +16,7 @@ From the ad itself, not from memory of the conversation:
 - `ad.config.json` — type, brand, formats, duration, fps
 - `index.html` / `ad.css` — the on-screen copy and the layout approach
 - `out/manifest.json` — what was actually exported, and when
-- The brief in @ADD_CONTENT.md if it's the source for this ad
+- The campaign brief and `campaign.md` it came from, if it came from one
 
 If `out/` is missing or older than the source, say the export is stale rather
 than reporting files that don't reflect the current ad.

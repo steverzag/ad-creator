@@ -29,9 +29,18 @@ The most common mistake is fixing the right thing in the wrong file.
 | The request is about | Edit | Then |
 |---|---|---|
 | This ad's copy, layout, timing | `ads/<slug>/` | — |
+| Real imagery replacing a placeholder | `ads/<slug>/assets/` | swap the markup to point at it |
 | Brand colour, font, logo, voice | `brands/<brand>.json` | `pnpm brand ads/<slug> <brand>` |
 | Behaviour every ad shares | `runtime/ad.css` or `runtime/ad.js` | note the blast radius |
 | Formats, duration, fps, audio | `ads/<slug>/ad.config.json` | — |
+
+**Adding assets is an adjustment, and it's the normal path.** Ads are generated
+against placeholder treatments, so the files arrive here. Put them in that ad's
+`assets/`, reference them relatively (`assets/hero.jpg`), and replace the
+placeholder element rather than layering over it. A `<video>` also needs
+`ctx.video(el, { start })` or it exports as a frozen first frame. If a file the
+request names isn't on disk, say so — a wrong path renders a hole and only warns
+in the render log.
 
 `brand.css` is generated. Hand edits there are silently reverted by the next
 `pnpm brand` — change the brand JSON and recompile instead.

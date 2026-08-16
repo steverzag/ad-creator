@@ -1,8 +1,27 @@
 {
-  "$comment": "Copy this to brands/<your-brand>.json. Every field is optional; anything omitted falls back to a neutral default. Fonts listed under fonts.faces must exist in brands/assets/.",
+  "$comment": "Copy this to brands/<your-brand>.json. Every field is optional; anything omitted falls back to a neutral default. Fonts listed under fonts.faces must exist in brands/assets/. Only colors, fonts and radius compile into brand.css — business, logo and voice are read by the skills.",
 
   "name": "Your Brand",
   "url": "yourbrand.com",
+
+  "$comment-business": "Who the client is and what they sell. Stable facts only — /campaign reads this instead of asking. Never put prices, offers, response times, testimonials or any other claim here: those go stale silently and are fetched fresh per campaign from the line's url.",
+  "business": {
+    "what": "One line: what this business is",
+    "operates": "Where it trades, and any licensing limit",
+    "languages": ["en"],
+    "socials": {
+      "instagram": "https://instagram.com/…",
+      "facebook": "https://facebook.com/…"
+    },
+    "lines": [
+      {
+        "id": "short-slug",
+        "name": "Product or service line",
+        "url": "https://yourbrand.com/…",
+        "covers": "Neutral routing description — NOT claim-authorized copy"
+      }
+    ]
+  },
 
   "colors": {
     "bg": "#0e0f12",

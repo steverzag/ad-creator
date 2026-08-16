@@ -11,11 +11,21 @@ Claude, authored as HTML, and exported to the PNG/MP4 files ad platforms accept.
 
 Either drive the whole pipeline with one command, or run a single stage.
 
-- **`/build-ad`** — the ad in `ADD_CONTENT.md`, end to end. That file's
-  `# Brief` section is the input; everything under `# Reference` is docs and is
-  never ad content.
+- **`/campaign`** — plan a campaign before building anything: personas, pain
+  points, and a mapped set of distinct ad concepts. Writes `campaigns/<slug>/`
+  and the briefs the stages below then consume. This is the multi-ad path.
+- **`/build-ad <brief path>`** — one ad, end to end, from a campaign brief.
 - **An inline request** ("make me a 9:16 UGC ad for…") — goes through the
   `create-ad` skill, which gathers the brief conversationally.
+
+**There is no brief file for one-off ads.** A single ad's brief is settled in
+conversation: the five required fields get asked for, the rest are inferred from
+the brand profile and stated as assumptions. Written briefs exist only inside a
+campaign, where they're worth the file because they're inherited and reused.
+
+**`/build-ad` builds exactly one ad.** A campaign is a queue of separate runs,
+not a batch — deliberately, because rendering is minutes per motion ad and a
+failure halfway through a batch is worse than a queue you can walk.
 
 `/build-ad` composes the stage commands below rather than reimplementing them.
 Each stage command is the single source of truth for its stage; the skills own
@@ -31,18 +41,24 @@ can't be confused.
 
 | | Does | Writes |
 |---|---|---|
-| `/brief` | Validates `ADD_CONTENT.md` — gaps, contradictions, claim boundary | nothing |
+| `/campaign` | Plans a campaign: personas, pain points, concept map. Promotes concepts to briefs | `campaigns/<slug>/` |
+| `/brief` | Validates a brief — gaps, contradictions, claim boundary | nothing |
 | `/generate` | Scaffolds and authors the ad files. Stops before rendering | `ads/<slug>/` |
 | `/render` | Exports to `out/`. No edits, no judgement | `out/` |
 | `/verify` | Looks at every rendered format; technical correctness. Reports only | nothing |
 | `/report` | Summarizes an ad for handoff | nothing |
 | `/adjust` | Applies a requested change, then re-renders and re-checks | varies |
 | `/critique` | Grades design against the rubric and fixes what's weak | varies |
-| `/brand` | Edits a brand profile and recompiles it into every ad using it | `brands/`, `brand.css` |
+| `/brand` | Builds or edits a client profile — from a URL if given one — and recompiles it into every ad using it | `brands/`, `brand.css` |
 | `/variant` | Sibling ads differing in exactly one element | `ads/<slug>-a…` |
 
-Three boundaries worth holding:
+Four boundaries worth holding:
 
+- **`/campaign` plans, `/build-ad` builds.** `/campaign` writes markdown and
+  never scaffolds an ad; nothing downstream re-opens the strategy.
+- **`/brand` knows the client, `/campaign` knows the pitch.** Anything true of
+  the business regardless of campaign belongs in the profile, and a campaign
+  that re-gathers it is a `/brand` gap to fix, not a thing to repeat.
 - **`/verify` asks whether it rendered correctly; `/critique` asks whether it's
   any good.** An ad can pass one completely and fail the other.
 - **`/adjust` does what was asked and stops.** Deciding what's weak unprompted
@@ -51,10 +67,11 @@ Three boundaries worth holding:
 
 ## Skills
 
-Four skills carry the domain knowledge. Use them; don't work around them.
+Five skills carry the domain knowledge. Use them; don't work around them.
 
 | Skill | For |
 |---|---|
+| `campaign-strategy` | Planning a campaign — personas, pain points, concept map |
 | `create-ad` | Generating any ad — image, carousel, video, UGC |
 | `render-ad` | Exporting to PNG/MP4 and diagnosing bad renders |
 | `critique-ad` | Grading a rendered ad's design against a rubric and fixing it |
@@ -123,10 +140,10 @@ No `--` before script arguments; pnpm forwards them, flags included.
 ## Layout
 
 ```
-ADD_CONTENT.md  the active brief that /build-ad reads
+campaigns/   one folder per campaign: campaign.md, strategy.md, briefs/
 runtime/     ad.css + ad.js — shared by every ad. Changes here affect all ads.
 templates/   scaffolding copied by `pnpm new`, one per ad type
-brands/      brand profiles as JSON; compiled into each ad's brand.css
+brands/      client profiles as JSON: styling, voice, and what the client sells
 ads/         generated ads, one folder each. out/ is gitignored.
 scripts/     CLI: new, dev, render, brand, clear, report, sync-vendor
 docs/        guide.html — source for the PDF built by `pnpm report`
@@ -134,6 +151,81 @@ docs/        guide.html — source for the PDF built by `pnpm report`
 
 Format presets (`1x1`, `4x5`, `9x16`, `16x9`, `191x1`) are defined in
 `scripts/lib/config.mjs`, not in the templates.
+
+## Client profiles
+
+`brands/<name>.json` is the whole client, not just its palette. Only `colors`,
+`fonts` and `radius` compile into `brand.css`; `business`, `logo` and `voice`
+are read by the skills. So an edit confined to the non-compiling half needs no
+`pnpm brand`, and `checkBrandFreshness()` — which compares compiled output —
+correctly ignores it.
+
+`business` exists so `/campaign` stops asking for what the project has already
+seen: what the client is, where they trade, their languages, their socials, and
+`lines[]` — the product lines, each with its URL. A campaign is scoped to
+exactly one line, so that array is the pick-list.
+
+**It caches no claims, deliberately.** Prices, offers, response times and
+testimonials go stale silently, and in a regulated category every later
+campaign would inherit the stale copy. Those are fetched fresh from the line's
+URL when a campaign is planned and dated to that run. Caching the stable half
+is what makes fetching the volatile half cheap — the profile supplies the exact
+URL to read.
+
+## Campaigns
+
+A campaign is one product line, one placement set, one language. Three moving
+parts, and the reasons they're separate:
+
+- **`campaign.md` holds what every ad in the campaign shares** — brand,
+  placement, ratios, do-not-say, and the claim boundary with a source per line.
+  A brief states only what *differs*, and inherits the rest. Repeating the
+  claim list into fifteen briefs is how it goes stale.
+- **Concepts are mapped in bulk; briefs are written on promotion.** The map in
+  `strategy.md` runs to 20–40 one-line concepts, which is the point — the full
+  field is what makes the built subset a choice. Briefs carry finished scripts
+  and are expensive, so `/campaign promote` writes them for the concepts
+  actually going into production.
+- **`strategy.md`'s production map is the state.** Each concept is `mapped` →
+  `promoted` → `built`. There's no other record of what exists.
+
+**Campaign ads are prefixed, not nested** (`ads/<campaign>-<nn>-<name>`).
+`findAdDirs()` in `scripts/lib/config.mjs` scans one level under `ads/`, so a
+nested folder is invisible to render, dev and clear.
+
+## Assets
+
+Two homes. Everything is served from the repo root over http — the renderer runs
+the same static server the preview does — so both are reached with a relative
+path and no build step.
+
+| | For | From an ad's `index.html` |
+|---|---|---|
+| `ads/<slug>/assets/` | this ad only | `assets/hero.jpg` |
+| `brands/assets/<brand>/` | every ad of a brand — logo, fonts | `../../brands/assets/<brand>/logo.svg` |
+
+**Imagery arrives after the ad, not before.** `ads/<slug>/assets/` doesn't exist
+until `pnpm new` runs, so ads are generated against placeholder treatments and
+real files are added with `/adjust`, which drops them in and re-renders. Don't
+build a staging area upstream of that — a per-ad folder holding the ad's own
+files is the whole mechanism.
+
+**A missing asset renders as a hole, and `pnpm render` names it.** The export
+still succeeds — a 404 image can't stop a screenshot — so the log line is the
+signal:
+
+```
+⚠ 1 asset(s) failed to load — these render empty:
+    assets/does-not-exist.png
+```
+
+`assetsReady()` in `runtime/ad.js` treats `img.complete` as terminal on its own
+and records anything that never decoded into `__AD__.brokenAssets`, which
+`scripts/render.mjs` reads after `ready`. Checking `complete && naturalWidth`
+instead is a deadlock: a 404 image is already `complete`, so it would be sent to
+wait for a `load`/`error` event that has already fired, and `ready` never
+resolves. That surfaced as a bare `waitForFunction: Timeout` with nothing about
+assets in it.
 
 ## Architecture
 
@@ -214,3 +306,7 @@ fabricated person as a genuine customer.
 Platform specs in `references/platform-specs.md` drift over time. They're
 working defaults; verify against current platform docs before a paid delivery,
 and state which spec you built to.
+
+## Report and conversation rules
+
+Report and conversation responses are going to be as concise and condensed as possible.

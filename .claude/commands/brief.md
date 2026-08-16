@@ -1,14 +1,21 @@
 ---
-description: Validate the brief in ADD_CONTENT.md — completeness, contradictions, claim boundary. Writes nothing
-argument-hint: [optional overrides to validate alongside the file]
+description: Validate a brief — completeness, contradictions, claim boundary. Writes nothing
+argument-hint: [a campaign brief path, and/or overrides to validate alongside it]
 ---
 
-Validate the brief in @ADD_CONTENT.md. **Do not build anything.**
+Validate a brief. **Do not build anything.**
 
-Overrides to validate alongside it (may be empty): **$ARGUMENTS**
+Arguments — a brief path, overrides, or both (may be empty): **$ARGUMENTS**
 
-Only the `# Brief` section is the brief. Everything under `# Reference` is
-documentation — never read it as ad content.
+## Which brief
+
+If the arguments name a file under `campaigns/*/briefs/`, that is the brief,
+**merged over its campaign's `campaign.md`** — the brief supplies only what
+differs, and inherited fields count as present. Validate the merged result.
+
+Otherwise the brief is whatever this conversation has established: the request,
+plus anything settled since. If nothing has been, say so and ask for the
+required fields below rather than validating an empty brief.
 
 ## 1. Required
 
@@ -38,13 +45,17 @@ Name them; don't resolve them silently. The ones that actually occur:
 - Ratios that fight the stated placement
 - A `Brand` with no matching file in `brands/`
 - A 6s `ugc`, or a duration the angle can't fill
-- Fields left over from the shipped example — a coffee slug on an insurance
-  brief, proof lines describing a different product
+- Fields carried over from a different ad — a slug, proof line or CTA that
+  describes another product
+- A campaign brief that restates an inherited field with a *different* value
+  than `campaign.md` — the override wins, but say it happened; it's usually a
+  stale copy rather than an intentional exception
 
 ## 4. Claim boundary
 
-List every fact **Proof / claims allowed** actually authorises. That list plus
-the product and offer as stated is the complete set of what may appear on
+List every fact **Proof / claims allowed** actually authorises — for a campaign
+brief that list lives in `campaign.md` and covers the whole campaign. That list
+plus the product and offer as stated is the complete set of what may appear on
 screen. Flag anything in the Script or Hook that asserts more — a number, a
 price, a rating, a guarantee, a testimonial — and say it will need a visible
 placeholder or a source.

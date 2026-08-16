@@ -88,6 +88,15 @@ async function openPage(browser, url, format, scale) {
   if (errors.length) {
     log(`  ⚠ page errors: ${errors.slice(0, 3).join(' | ')}`);
   }
+
+  // A missing asset still exports — it just exports a hole. Say so, loudly,
+  // because an exit code of 0 and a plausible-looking PNG hide it completely.
+  const broken = await page.evaluate(() => window.__AD__.brokenAssets ?? []);
+  if (broken.length) {
+    log(`  ⚠ ${broken.length} asset(s) failed to load — these render empty:`);
+    broken.forEach((src) => log(`      ${src}`));
+  }
+
   return page;
 }
 

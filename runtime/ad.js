@@ -102,6 +102,9 @@
      Asset readiness
      -------------------------------------------------------- */
 
+  /** Sources that failed to load. Read by the renderer and the preview. */
+  const brokenAssets = [];
+
   async function assetsReady() {
     if (document.fonts && document.fonts.ready) {
       try {
@@ -113,10 +116,31 @@
 
     await Promise.all(
       $$('img').map((img) => {
-        if (img.complete && img.naturalWidth) return img.decode?.().catch(() => {});
+        const note = () => {
+          // naturalWidth stays 0 for an image that never decoded.
+          if (!img.naturalWidth) brokenAssets.push(img.getAttribute('src') || '(img with no src)');
+        };
+
+        // `complete` is true both for a finished load and for one that has
+        // already errored. Requiring naturalWidth here would send a broken
+        // image to the listener branch to wait for an event that has already
+        // fired — which never resolves, and hangs `ready` forever.
+        if (img.complete) {
+          note();
+          return img.naturalWidth ? img.decode?.().catch(() => {}) : undefined;
+        }
+
         return new Promise((resolve) => {
-          img.addEventListener('load', resolve, { once: true });
-          img.addEventListener('error', resolve, { once: true });
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            note();
+            resolve();
+          };
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+          setTimeout(done, 5000);
         });
       })
     );
@@ -125,10 +149,16 @@
       mediaClips.map(
         (clip) =>
           new Promise((resolve) => {
+            const done = () => {
+              if (clip.el.readyState < 2) {
+                brokenAssets.push(clip.el.getAttribute('src') || '(video with no src)');
+              }
+              resolve();
+            };
             if (clip.el.readyState >= 2) return resolve();
-            clip.el.addEventListener('loadeddata', resolve, { once: true });
-            clip.el.addEventListener('error', resolve, { once: true });
-            setTimeout(resolve, 5000);
+            clip.el.addEventListener('loadeddata', done, { once: true });
+            clip.el.addEventListener('error', done, { once: true });
+            setTimeout(done, 5000);
           })
       )
     );
@@ -211,6 +241,11 @@
       fps: spec.fps ?? 30,
       slideCount: isCarousel ? slides.length : 1,
       ready,
+
+      /** Sources that failed to load. Empty unless something is missing. */
+      get brokenAssets() {
+        return brokenAssets.slice();
+      },
 
       get duration() {
         return this._duration ?? 0;

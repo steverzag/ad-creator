@@ -162,25 +162,28 @@ pnpm render ads/my-first-ad</pre>
       <h2>The two ways to make an ad</h2>
       <table>
         <tr>
-          <td style="width: 26%">Written brief</td>
+          <td style="width: 26%">Conversation</td>
           <td>
-            Fill in the <code># Brief</code> section of <code>ADD_CONTENT.md</code>, then run
-            <code>/build-ad</code>. Best when you know what you want, and for repeatable
-            variations.
+            Just ask — <em>"make a 9:16 UGC ad for the cold brew subscription"</em>. The
+            <code>create-ad</code> skill gathers the brief, asks for anything genuinely missing,
+            fills the rest from the brand profile, and tells you what it assumed. Right for a
+            one-off.
           </td>
         </tr>
         <tr>
-          <td>Conversation</td>
+          <td>Campaign</td>
           <td>
-            Just ask — <em>"make a 9:16 UGC ad for the cold brew subscription"</em>. The
-            <code>create-ad</code> skill gathers the brief, fills gaps with sensible defaults, and
-            tells you what it assumed.
+            Run <code>/campaign</code> to plan a set — personas, pain points, and a map of distinct
+            concepts — then <code>/campaign promote</code> writes a brief per concept and
+            <code>/build-ad &lt;brief&gt;</code> builds them one at a time. Right when you need
+            many ads that differ on purpose.
           </td>
         </tr>
       </table>
       <p class="note">
-        Both paths converge on the same generator. The command owns brief parsing and validation;
-        the skill owns the craft.
+        Both paths converge on the same generator. The command owns brief resolution and
+        validation; the skill owns the craft. Brief <em>files</em> exist only inside a campaign,
+        where they're inherited and reused — a single ad's brief lives in the conversation.
       </p>
     </section>
 
@@ -228,10 +231,13 @@ pnpm render ads/my-first-ad</pre>
 
     <!-- ============================ PAGE 2 ============================ -->
     <section>
-      <h2>Writing a brief</h2>
+      <h2>What a brief contains</h2>
       <p>
-        <code>ADD_CONTENT.md</code> holds one active brief. Only the <code># Brief</code> section is
-        read as content; everything under <code># Reference</code> is documentation.
+        The same fields whether the brief is a campaign file under
+        <code>campaigns/&lt;slug&gt;/briefs/</code> or settled in conversation for a one-off. In a
+        campaign, anything shared across the set — brand, placement, ratios, the claim boundary —
+        lives once in that campaign's <code>campaign.md</code> and each brief states only what
+        differs.
       </p>
       <table>
         <tr>
@@ -256,8 +262,9 @@ pnpm render ads/my-first-ad</pre>
         <tr><td>Variants</td><td>What to vary for testing — one thing per variant</td></tr>
       </table>
       <p>
-        Anything not marked required is inferred from the brand and the request, and you are told
-        what was assumed.
+        The five required fields are asked for if the request doesn't settle them. Everything else
+        is inferred from the brand profile and the request, and you are told what was assumed — a
+        one-line request doesn't become a questionnaire.
       </p>
       <div class="callout">
         <strong>Claims are an allowlist, not a suggestion.</strong> Nothing appears on screen that
@@ -271,7 +278,7 @@ pnpm render ads/my-first-ad</pre>
     <section>
       <h2>How an ad is built</h2>
       <table>
-        <tr><td style="width: 8%">1</td><td>Settle the brief — from <code>ADD_CONTENT.md</code> or the conversation</td></tr>
+        <tr><td style="width: 8%">1</td><td>Settle the brief — from a campaign brief file or the conversation</td></tr>
         <tr><td>2</td><td>Choose the angle, then the type</td></tr>
         <tr><td>3</td><td>Scaffold: <code>pnpm new &lt;type&gt; &lt;slug&gt; --brand &lt;brand&gt;</code></td></tr>
         <tr><td>4</td><td>Write the markup, styling and — for motion — the GSAP timeline</td></tr>
@@ -480,7 +487,7 @@ pnpm report                           <span class="c"># regenerate this PDF</spa
     <section>
       <h2>Where things live</h2>
       <table>
-        <tr><td style="width: 26%"><code>ADD_CONTENT.md</code></td><td>The active brief read by <code>/build-ad</code></td></tr>
+        <tr><td style="width: 26%"><code>campaigns/</code></td><td>Planned campaigns: strategy, claim boundary, one brief per concept</td></tr>
         <tr><td><code>runtime/</code></td><td><code>ad.css</code> + <code>ad.js</code>, shared by every ad</td></tr>
         <tr><td><code>templates/</code></td><td>Scaffolding copied by <code>pnpm new</code>, one per type</td></tr>
         <tr><td><code>brands/</code></td><td>Brand profiles as JSON</td></tr>

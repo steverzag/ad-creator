@@ -42,13 +42,23 @@ command that would shadow the script.
 
 Two ways in.
 
-**Ask for what you want:**
+**Ask for one ad:**
 
 > Make a 9:16 UGC ad for the Northwind cold brew subscription, aimed at people
 > who keep forgetting to buy beans. 20 seconds.
 
-**Or write it down** — fill in the `# Brief` section of `ADD_CONTENT.md` and run
-`/build-ad`. Better when you already know what you want, and repeatable.
+You'll be asked for anything genuinely missing — format, angle, pain point,
+hook, script — and told what was inferred from the brand. There's no brief file
+to fill in for a one-off.
+
+**Or plan a campaign** — point `/brand` at the client's website once
+(`/brand create acme from https://acme.com`) and it extracts the palette, the
+fonts and what they sell. Then `/campaign` picks one of those product lines and
+works out who to talk to, which pain point to press, and the set of distinct
+ads that covers it. It writes a strategy and a brief per concept into
+`campaigns/<slug>/`; you build them one at a time with
+`/build-ad campaigns/<slug>/briefs/<file>.md`. Use it when you need a set rather
+than an ad.
 
 Either way Claude picks the type, scaffolds the folder, writes the copy and the
 timeline, renders it, and looks at the result. Then:
@@ -64,14 +74,15 @@ when you've changed something by hand and only want part of it:
 
 | | |
 |---|---|
-| `/brief` | Check `ADD_CONTENT.md` is complete — builds nothing |
+| `/campaign` | Plan a campaign — personas, pain points, concepts. Builds nothing |
+| `/brief` | Check a brief is complete — builds nothing |
 | `/generate` | Write the ad files, stop before rendering |
 | `/render` | Export to `out/` |
 | `/verify` | Look at every rendered format, report what's wrong |
 | `/report` | Summarize an ad for handoff |
 | `/adjust` | Apply one specific change, then re-render |
 | `/critique` | Grade the design and fix what's weak |
-| `/brand` | Edit a brand profile, recompile it into every ad using it |
+| `/brand` | Build a client profile from their URL, or edit one, and recompile |
 | `/variant` | Sibling ads differing in exactly one element |
 
 Edited the HTML yourself? `/verify`. Edited a brand? `/brand`.
@@ -130,7 +141,7 @@ from JSON. Nothing loads from a CDN, so renders work offline and don't drift.
 ## Layout
 
 ```
-ADD_CONTENT.md  the written brief /build-ad reads
+campaigns/   planned campaigns: strategy, claim boundary, one brief per concept
 docs/        guide.html + the generated PDF guide
 runtime/     ad.css + ad.js, shared by every ad
 templates/   scaffolding, one per ad type
