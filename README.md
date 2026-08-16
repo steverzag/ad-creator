@@ -5,6 +5,26 @@ folder and exported to the PNG or MP4 that ad platforms accept.
 
 There's no app to build — the interface is a prompt.
 
+## Requirements
+
+| | |
+|---|---|
+| **[Claude Code](https://claude.com/claude-code)** | The interface. Ads are written by asking for them, and the slash commands below live in `.claude/commands/` — they only exist inside Claude Code |
+| **Node.js 20+** | Runs the CLI and Playwright |
+| **pnpm 11** | Pinned by `packageManager`; `corepack enable` picks up the right version |
+
+```bash
+npm install -g @anthropic-ai/claude-code
+```
+
+Claude Code is a genuine dependency, not a convenience. Nothing in this repo
+generates an ad on its own — `scripts/` only scaffolds, renders and cleans up.
+The copy, the layout and the timeline are written by Claude, guided by the
+skills in `.claude/skills/`.
+
+The pnpm scripts do work standalone, so you can render and preview an ad you
+already have without it. You just can't make a new one.
+
 ## Setup
 
 ```bash
