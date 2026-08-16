@@ -1,40 +1,33 @@
 # Brief
 
-<!-- This section is the ad to build. Edit it, then run /create-add.
+<!-- This section is the ad to build. Edit it, then run /build-ad.
      Everything below "# Reference" is documentation, not part of the brief.
      Ships pre-filled with a working example — replace it with your own. -->
 
 **Name:** northwind-forgot-beans
-**Format:** ugc
-**Placement:** Instagram Reels, TikTok
-**Ratios:** 9x16
+**Format:** image
+**Placement:** Instagram Reels, Facebook
+**Ratios:** 9x16, 1x1
 **Duration:** 24s
-**Brand:** demo
+**Brand:** Elevia Services
 
 **Angle:** problem-solution
 
-**Audience:** People who drink coffee at home daily and buy beans at the
-supermarket. Not enthusiasts — they don't own a scale and don't want to.
+**Audience:** Persona en busca o necesitando un seguro medico. Ejemplo de persona:
+     - Quien es: Hispana, soltera o en pareja, vive en Miami. Estilista, mesera, conductora de apps o creadora de contenido. Sin seguro del empleador.
+     - Que hace: Ingresos variables, vive del mes a mes con altibajos. Muy digital, resuelve todo por el celular.
+     - Que le importa: Su independencia. No quedar en la quiebra por una emergencia médica. Odia el papeleo y lo complicado.
 
-**Pain point:** They run out of beans without noticing, and find out at 7am on a
-weekday when there's no time to do anything about it.
+**Pain point:** No tengo seguro del trabajo y por mi cuenta parece imposible o carísimo.
 
-**Product & offer:** Northwind Coffee subscription. Roasted to order, delivered
-on a schedule you set. First bag free.
+**Product & offer:** Seguro medico.
 
-**Hook:** "I've run out of coffee on a Monday morning three times this year."
+**Hook:** "Un resbalón no debería costarte tus ahorros."
 
-**Script:**
-- Opens mid-sentence, first person, no product in frame
-- The specific failure: standing at an empty jar before work
-- What they tried: buying two bags at once, and forgetting anyway
-- The shift: it just arrives before they run out, no thinking involved
-- Soft close — "first bag's free, so you're not really risking anything"
-
-**CTA:** Start your box
+**CTA:** Descubre tu ayuda por WhatsApp
 
 **Proof / claims allowed:**
-- First bag free
+- Cotiza gratis y sin compromisos
 - Roasted to order
 - You choose the delivery schedule
 <!-- ONLY facts listed here may appear in the ad. No invented stats,
@@ -55,11 +48,17 @@ on a schedule you set. First bag free.
 ## Running it
 
 ```
-/create-add
+/build-ad
 ```
 
-Reads the brief above, generates the ad into `ads/<name>/`, and renders it.
-Pass overrides inline: `/create-add ratios 9x16 and 1x1, skip render`.
+Reads the brief above, generates the ad into `ads/<name>/`, renders it, checks
+the output and reports.
+Pass overrides inline: `/build-ad ratios 9x16 and 1x1, skip render`.
+
+To run one stage on its own: `/brief` validates this file without building,
+`/generate` writes the ad without rendering, then `/render`, `/verify`,
+`/report`. Afterwards, `/adjust` makes a targeted change and `/critique` grades
+the design.
 
 ## The fields
 

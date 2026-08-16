@@ -6,5 +6,8 @@ ads/**/out/
 # Vendored libs are copied from node_modules by `pnpm sync-vendor`.
 runtime/vendor/
 
+# Frame grabs from the critique-ad skill — scratch, always regenerable.
+.critique/
+
 .DS_Store
 Thumbs.db

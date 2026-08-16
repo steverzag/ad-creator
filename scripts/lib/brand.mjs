@@ -81,3 +81,36 @@ export function brandToCss(brand, assetPrefix = '../../brands/assets') {
     .filter((line) => line !== null)
     .join('\n');
 }
+
+/**
+ * Is an ad's compiled brand.css out of date with the brand JSON it came from?
+ *
+ * Nothing recompiles brand.css implicitly — not `pnpm render`, not the preview
+ * server — because that would make an export mutate source. The cost of that
+ * choice is a silent failure: edit a brand, render, and you get the old tokens
+ * with no complaint. This is what lets the callers complain instead.
+ *
+ * Compares compiled *content*, not timestamps. `brandToCss` is pure, so the
+ * comparison is exact — and mtimes lie on synced filesystems (OneDrive,
+ * Dropbox), where a sync rewrites them in both directions.
+ *
+ * @returns {Promise<{reason: string} | null>} null when brand.css is current
+ */
+export async function checkBrandFreshness(adDir, brandName) {
+  if (!brandName) return null;
+
+  const cssPath = path.join(adDir, 'brand.css');
+  if (!existsSync(cssPath)) return { reason: 'brand.css is missing' };
+
+  let fresh;
+  try {
+    fresh = brandToCss(await loadBrand(brandName));
+  } catch (err) {
+    return { reason: err.message };
+  }
+
+  const onDisk = await readFile(cssPath, 'utf8');
+  if (fresh === onDisk) return null;
+
+  return { reason: `brand.css is stale — brands/${brandName}.json has changed since it compiled` };
+}

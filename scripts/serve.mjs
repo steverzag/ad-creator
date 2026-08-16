@@ -2,30 +2,28 @@
 /* serve.mjs — preview server. `pnpm dev`, then open the printed URL.
    The index lists every ad and links each of its formats. */
 
-import { readdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadAdConfig } from './lib/config.mjs';
+import { loadAdConfig, findAdDirs } from './lib/config.mjs';
+import { checkBrandFreshness } from './lib/brand.mjs';
 import { createStaticServer } from './lib/server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT ?? 4321);
 
 async function collectAds() {
-  const adsDir = path.join(ROOT, 'ads');
-  if (!existsSync(adsDir)) return [];
-  const entries = await readdir(adsDir, { withFileTypes: true });
   const ads = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const dir = path.join(adsDir, entry.name);
-    if (!existsSync(path.join(dir, 'ad.config.json'))) continue;
+  for (const dir of await findAdDirs()) {
+    const name = path.basename(dir);
     try {
-      ads.push(await loadAdConfig(dir));
+      const ad = await loadAdConfig(dir);
+      // The preview doesn't compile brand.css either, so it can be showing
+      // stale colours and fonts just as an export can. Surface it here.
+      ad.brandStale = await checkBrandFreshness(dir, ad.brand);
+      ads.push(ad);
     } catch (err) {
-      ads.push({ name: entry.name, dir, error: err.message, formats: [] });
+      ads.push({ name, dir, error: err.message, formats: [] });
     }
   }
   return ads;
@@ -48,7 +46,10 @@ function renderIndex(ads) {
       const meta = [ad.type, ad.brand, ad.duration ? `${ad.duration}s` : null]
         .filter(Boolean)
         .join(' · ');
-      return `<li class="ad"><div><b>${ad.name}</b><span class="meta">${meta}</span></div><div class="links">${links}</div></li>`;
+      const stale = ad.brandStale
+        ? `<span class="warn" title="${ad.brandStale.reason}">stale brand · pnpm brand ${rel} ${ad.brand}</span>`
+        : '';
+      return `<li class="ad"><div><b>${ad.name}</b><span class="meta">${meta}</span>${stale}</div><div class="links">${links}</div></li>`;
     })
     .join('');
 
@@ -72,6 +73,8 @@ function renderIndex(ads) {
   .links a:hover { background:#2e313b; color:#fff; }
   .links em { font-style:normal; font-size:10px; color:#7f838f; }
   .broken { border-color:#5c2b2b; } .err { color:#ff8f8f; font-size:12px; }
+  .warn { display:inline-block; margin-top:6px; padding:2px 7px; border-radius:4px;
+          background:#3b2f14; color:#f0c674; font-size:11px; font-weight:600; }
   .empty { color:#8b8f9c; padding:24px; border:1px dashed #2b2d36; border-radius:10px; }
   code { background:#22242c; padding:2px 6px; border-radius:4px; font-size:12px; }
 </style>

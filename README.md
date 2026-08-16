@@ -20,17 +20,41 @@ command that would shadow the script.
 
 ## Use it
 
-Ask for what you want:
+Two ways in.
+
+**Ask for what you want:**
 
 > Make a 9:16 UGC ad for the Northwind cold brew subscription, aimed at people
 > who keep forgetting to buy beans. 20 seconds.
 
-Claude picks the type, scaffolds the folder, writes the copy and the timeline,
-and renders it. Then:
+**Or write it down** — fill in the `# Brief` section of `ADD_CONTENT.md` and run
+`/build-ad`. Better when you already know what you want, and repeatable.
+
+Either way Claude picks the type, scaffolds the folder, writes the copy and the
+timeline, renders it, and looks at the result. Then:
 
 ```bash
 pnpm dev     # preview everything — space plays, S shows safe zones
 ```
+
+### One stage at a time
+
+`/build-ad` runs the whole pipeline. Each stage is also its own command, for
+when you've changed something by hand and only want part of it:
+
+| | |
+|---|---|
+| `/brief` | Check `ADD_CONTENT.md` is complete — builds nothing |
+| `/generate` | Write the ad files, stop before rendering |
+| `/render` | Export to `out/` |
+| `/verify` | Look at every rendered format, report what's wrong |
+| `/report` | Summarize an ad for handoff |
+| `/adjust` | Apply one specific change, then re-render |
+| `/critique` | Grade the design and fix what's weak |
+| `/brand` | Edit a brand profile, recompile it into every ad using it |
+| `/variant` | Sibling ads differing in exactly one element |
+
+Edited the HTML yourself? `/verify`. Edited a brand? `/brand`.
 
 ## Ad types
 
@@ -47,11 +71,22 @@ pnpm dev     # preview everything — space plays, S shows safe zones
 pnpm new video launch-spot --brand demo --formats 9x16,1x1
 pnpm render ads/launch-spot
 pnpm render --all
-pnpm brand ads/launch-spot demo
-pnpm clear --dry-run              # list every generated ad
-pnpm clear                        # ...then delete them, with confirmation
+pnpm brand ads/launch-spot demo   # compile a brand into one ad
+pnpm brand --all [brand]          # recompile every ad, or only that brand's
+pnpm clear --dry-run              # list what would go
+pnpm clear                        # ...then delete it, with confirmation
 pnpm report                       # rebuild docs/ad-creator-guide.pdf
 ```
+
+`pnpm clear` removes generated ads and empty leftover folders. A directory that
+holds files but isn't an ad is always left alone.
+
+**Editing a brand takes two steps.** Nothing recompiles `brand.css` implicitly —
+not `pnpm render`, not `pnpm dev` — so that an export never rewrites your source,
+and so a shipped ad keeps the styling it was approved with. Change
+`brands/<name>.json`, then run `pnpm brand`. Both commands warn when an ad's
+compiled `brand.css` has fallen behind, so you won't export the old colours
+without being told.
 
 ## How rendering works
 
@@ -75,11 +110,12 @@ from JSON. Nothing loads from a CDN, so renders work offline and don't drift.
 ## Layout
 
 ```
+ADD_CONTENT.md  the written brief /build-ad reads
 docs/        guide.html + the generated PDF guide
 runtime/     ad.css + ad.js, shared by every ad
 templates/   scaffolding, one per ad type
 brands/      brand profiles as JSON
 ads/         generated ads; out/ holds the exports
 scripts/     the CLI
-.claude/     the skills that do the generating
+.claude/     skills/ the domain knowledge, commands/ the slash commands
 ```

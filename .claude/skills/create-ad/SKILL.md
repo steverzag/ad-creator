@@ -14,7 +14,7 @@ PNG or MP4 a platform actually accepts.
 ### 0. Check for a written brief
 
 If `ADD_CONTENT.md` exists and its `# Brief` section is filled in, that **is**
-the brief — skip step 1 and read it instead of asking. The `/create-add` command
+the brief — skip step 1 and read it instead of asking. The `/build-ad` command
 does this automatically. Inline requests still go through step 1.
 
 ### 1. Settle the brief before writing markup
@@ -87,6 +87,11 @@ constraint — replace the markup freely, but keep these invariants:
 For copy, read `references/copywriting.md`. It is the difference between an ad
 that looks designed and one that works.
 
+For the layout itself, read `references/visual-design.md` — composition,
+hierarchy, type scale, colour proportion, and the failure modes that make an ad
+look templated. It also covers why a layout tuned at 1:1 grows a dead band at
+9:16, which is the most common defect in this project's output.
+
 ### 5. Preview, then export
 
 ```bash
@@ -125,5 +130,9 @@ ads/<slug>/
 - `references/angles.md` — what each angle argues and how it shapes structure
 - `references/platform-specs.md` — sizes, safe zones, durations, file limits
 - `references/copywriting.md` — hooks, headline patterns, CTAs, what to avoid
+- `references/visual-design.md` — composition, hierarchy, type, colour, space
 - `references/motion.md` — GSAP patterns, timing, the determinism rules
 - `references/image.md`, `carousel.md`, `video.md`, `ugc.md` — per-type structure
+
+When the ad is built and rendered, the `critique-ad` skill grades the output
+against a rubric and fixes what's weak. Worth a pass before delivery.

@@ -19,15 +19,15 @@
 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { chromium } from 'playwright';
 import ffmpegPath from 'ffmpeg-static';
 
-import { loadAdConfig } from './lib/config.mjs';
+import { loadAdConfig, findAdDirs } from './lib/config.mjs';
+import { checkBrandFreshness } from './lib/brand.mjs';
 import { createStaticServer } from './lib/server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -172,6 +172,15 @@ async function renderAd(browser, base, config) {
 
   log(`\n▸ ${config.name}  (${config.type})`);
 
+  // Rendering never recompiles brand.css — an export shouldn't mutate source.
+  // But exporting the wrong tokens in silence is worse, so say so.
+  const staleBrand = await checkBrandFreshness(config.dir, config.brand);
+  if (staleBrand) {
+    const rel = path.relative(ROOT, config.dir).split(path.sep).join('/');
+    log(`  ⚠ ${staleBrand.reason}`);
+    log(`    this export will use the old tokens — fix: pnpm brand ${rel} ${config.brand}`);
+  }
+
   const written = [];
 
   for (const format of config.formats) {
@@ -230,20 +239,11 @@ async function renderAd(browser, base, config) {
   return written;
 }
 
-async function findAllAds() {
-  const adsDir = path.join(ROOT, 'ads');
-  if (!existsSync(adsDir)) return [];
-  const entries = await readdir(adsDir, { withFileTypes: true });
-  return entries
-    .filter((e) => e.isDirectory() && existsSync(path.join(adsDir, e.name, 'ad.config.json')))
-    .map((e) => path.join(adsDir, e.name));
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
 
   let targets = args.targets;
-  if (args.all) targets = await findAllAds();
+  if (args.all) targets = await findAdDirs();
   if (!targets.length) {
     log('Usage: pnpm render <ad-dir> [--format 9x16]   |   pnpm render --all');
     process.exit(1);

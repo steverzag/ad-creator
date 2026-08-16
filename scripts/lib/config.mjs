@@ -1,6 +1,9 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** Named format presets. Every one is a real placement spec. */
 export const FORMATS = {
@@ -22,6 +25,20 @@ const DEFAULTS = {
   duration: null,
   audio: null,
 };
+
+/**
+ * Every generated ad directory, in name order.
+ * An ad is a folder under ads/ containing an ad.config.json — the same
+ * definition `pnpm clear` uses before it deletes anything.
+ */
+export async function findAdDirs() {
+  const adsDir = path.join(ROOT, 'ads');
+  if (!existsSync(adsDir)) return [];
+  const entries = await readdir(adsDir, { withFileTypes: true });
+  return entries
+    .filter((e) => e.isDirectory() && existsSync(path.join(adsDir, e.name, 'ad.config.json')))
+    .map((e) => path.join(adsDir, e.name));
+}
 
 /** Resolve a format entry — a preset id or an inline {id,width,height}. */
 export function resolveFormat(entry) {
